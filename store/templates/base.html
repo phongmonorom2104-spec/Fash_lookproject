@@ -1,0 +1,139 @@
+<!-- FILE: templates/base.html -->
+<!-- This is the shared layout. All pages extend this file -->
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Fash Look{% endblock %}</title>
+
+    <!-- Bootstrap CSS (styling library) -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ── Custom CSS ── */
+      body {
+        font-family: "Segoe UI", sans-serif;
+      }
+      .navbar-brand {
+        font-weight: bold;
+        font-size: 1.5rem;
+        letter-spacing: 2px;
+      }
+      .btn-dark {
+        background-color: #1a1a1a;
+      }
+      .cart-badge {
+        background-color: #e74c3c;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── NAVBAR (Top Bar) ── -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+      <div class="container bg-light-subtle">
+        <a class="navbar-brand" href="{% url 'home' %}">FASH LOOK</a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navMenu"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'home' %}">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'catalog' %}?category=1">Men</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'catalog' %}?category=2"
+                >Women</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'catalog' %}">New Arrivals</a>
+            </li>
+          </ul>
+
+          <div class="d-flex align-items-center gap-3">
+            <form class="d-flex" role="search">
+              <input
+                class="form-control me-2"
+                type="search"
+                placeholder="Search"
+                aria-label="Search"
+              />
+              <button class="btn btn-outline-success" type="submit">
+                Search
+              </button>
+            </form>
+
+            <!-- User -->
+            {% if user.is_authenticated %}
+            <span class="text-muted small">Hi, {{ user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn btn-outline-dark btn-sm"
+              >Logout</a
+            >
+            {% else %}
+            <a href="{% url 'login' %}"><i class="bi bi-person fs-5"></i></a>
+            {% endif %}
+
+            <!-- Cart Icon with item count -->
+            <a href="{% url 'cart' %}" class="position-relative">
+              <i class="bi bi-bag fs-5"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ── PAGE CONTENT ── -->
+    <main>{% block content %}{% endblock %}</main>
+
+    <!-- ── FOOTER ── -->
+    <footer class="bg-dark text-white py-4 mt-5">
+      <div class="container text-center">
+        <p class="mb-1"><strong>FASH LOOK</strong></p>
+        <p class="text-muted small">© 2024 Fash Look. All rights reserved.</p>
+        <div class="d-flex justify-content-center gap-3 mt-2">
+          <span><i class="bi bi-truck"></i> Free Shipping</span>
+          <span><i class="bi bi-arrow-return-left"></i> Easy Returns</span>
+          <span><i class="bi bi-shield-check"></i> Secure Payment</span>
+        </div>
+        <div class="mt-3">
+          <a
+            href="https://www.facebook.com/share/1Gyd9eh3Rw/"
+            class="text-white me-3"
+            ><i class="bi bi-facebook"></i
+          ></a>
+          <a href="https://twitter.com/yourprofile" class="text-white me-3"><i class="bi bi-twitter"></i></a>
+          <a href="https://www.instagram.com/yourprofile/" class="text-white"><i class="bi bi-instagram"></i></a>
+          <a href="https://t.me/MonoromP" class="text-white ms-3"><i class="bi bi-telegram"></i
+          ></a>
+        </div>
+      </div>
+      <p class="text-white text-center mt-3 mb-0 small">
+        copyright © 2026 Fashion of cambodia. All rights reserved.
+      </p>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

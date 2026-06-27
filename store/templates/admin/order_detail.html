@@ -1,0 +1,123 @@
+{%extends 'admin/admin_base.html'%}{%block title%}Order#{{order.id}}{%endblock%}
+{% block content %}
+
+<div class="page-header">
+  <h3>Order #{{ order.id }}</h3>
+  <a href="{% url 'order_list' %}" class="btn btn-outline-dark">
+    <i class="bi bi-arrow-left me-1"></i> Back to Orders
+  </a>
+</div>
+
+<div class="row g-3">
+  <!-- Order Items -->
+  <div class="col-lg-8">
+    <div class="admin-table">
+      <div class="p-3 border-bottom">
+        <h6 class="mb-0 fw-bold">Order Items</h6>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td>${{ item.price }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ item.price|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="table-light">
+            <td colspan="3" class="text-end fw-bold">Total</td>
+            <td class="fw-bold">${{ order.total_price }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- Order Info + Status Update -->
+  <div class="col-lg-4">
+    <div class="bg-white rounded-3 shadow-sm p-4">
+      <h6 class="fw-bold mb-3">Order Info</h6>
+      <p class="mb-1">
+        <small class="text-muted">Customer</small><br /><strong
+          >{{ order.customer.username }}</strong
+        >
+      </p>
+      <p class="mb-1">
+        <small class="text-muted">Date</small><br />{{ order.order_date|date:"M
+        d, Y H:i" }}
+      </p>
+      <p class="mb-3">
+        <small class="text-muted">Current Status</small><br />
+        <span class="badge bg-warning text-dark">{{ order.status }}</span>
+      </p>
+      <hr />
+      <h6 class="fw-bold mb-3">Update Status</h6>
+      <form method="POST">
+        {% csrf_token %}
+        <select name="status" class="form-select mb-3">
+          <option
+            value="Processing"
+            {%
+            if
+            order.status=""
+            ="Processing"
+            %}selected{%
+            endif
+            %}
+          >
+            Processing
+          </option>
+          <option
+            value="Paid"
+            {%
+            if
+            order.status=""
+            ="Paid"
+            %}selected{%
+            endif
+            %}
+          >
+            Paid
+          </option>
+          <option
+            value="Shipped"
+            {%
+            if
+            order.status=""
+            ="Shipped"
+            %}selected{%
+            endif
+            %}
+          >
+            Shipped
+          </option>
+          <option
+            value="Delivered"
+            {%
+            if
+            order.status=""
+            ="Delivered"
+            %}selected{%
+            endif
+            %}
+          >
+            Delivered
+          </option>
+        </select>
+        <button type="submit" class="btn btn-dark w-100">Update Status</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

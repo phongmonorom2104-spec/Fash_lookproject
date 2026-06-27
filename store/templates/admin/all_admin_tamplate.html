@@ -1,0 +1,653 @@
+!-- ════════════════════════════════════════════════════ FILE:
+templates/admin/product_list.html
+════════════════════════════════════════════════════ --> {% extends
+'admin/admin_base.html' %} {% block title %}Products{% endblock %} {% block
+content %}
+
+<div class="page-header">
+  <h3>Products</h3>
+  <a href="{% url 'product_add' %}" class="btn btn-dark">
+    <i class="bi bi-plus-lg me-1"></i> Add Product
+  </a>
+</div>
+
+<div class="admin-table">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Brand</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>
+          {% if p.image %}
+          <img
+            src="{{ p.image.url }}"
+            style="
+              width: 50px;
+              height: 50px;
+              object-fit: cover;
+              border-radius: 8px;
+            "
+          />
+          {% else %}
+          <div
+            style="
+              width: 50px;
+              height: 50px;
+              background: #f0f0f0;
+              border-radius: 8px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <i class="bi bi-image text-muted"></i>
+          </div>
+          {% endif %}
+        </td>
+        <td><strong>{{ p.name }}</strong></td>
+        <td>{{ p.category.name|default:"—" }}</td>
+        <td>{{ p.brand.name|default:"—" }}</td>
+        <td>${{ p.price }}</td>
+        <td>
+          {% if p.stock == 0 %}
+          <span class="badge bg-danger">Out of Stock</span>
+          {% elif p.stock < 5 %}
+          <span class="badge bg-warning text-dark">{{ p.stock }} Low</span>
+          {% else %}
+          <span class="badge bg-success">{{ p.stock }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <a
+            href="{% url 'product_edit' p.id %}"
+            class="btn btn-sm btn-outline-dark me-1"
+          >
+            <i class="bi bi-pencil"></i> Edit
+          </a>
+          <a
+            href="{% url 'product_delete' p.id %}"
+            class="btn btn-sm btn-outline-danger"
+          >
+            <i class="bi bi-trash"></i>
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" class="text-center text-muted py-4">
+          No products yet. <a href="{% url 'product_add' %}">Add one!</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+<!-- ════════════════════════════════════════════════════
+     FILE: templates/admin/product_form.html
+     Used for BOTH Add and Edit product
+     ════════════════════════════════════════════════════ -->
+{% extends 'admin/admin_base.html' %} {% block title %}{{ action }} Product{%
+endblock %} {% block content %}
+
+<div class="page-header">
+  <h3>{{ action }} Product</h3>
+  <a href="{% url 'product_list' %}" class="btn btn-outline-dark">
+    <i class="bi bi-arrow-left me-1"></i> Back
+  </a>
+</div>
+
+<div class="bg-white rounded-3 shadow-sm p-4" style="max-width: 700px">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Product Name *</label>
+      <input
+        type="text"
+        name="name"
+        class="form-control"
+        value="{{ product.name|default:'' }}"
+        required
+      />
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Price ($) *</label>
+        <input
+          type="number"
+          name="price"
+          class="form-control"
+          step="0.01"
+          min="0"
+          value="{{ product.price|default:'' }}"
+          required
+        />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Stock Quantity *</label>
+        <input
+          type="number"
+          name="stock"
+          class="form-control"
+          min="0"
+          value="{{ product.stock|default:'0' }}"
+          required
+        />
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Category</label>
+        <select name="category" class="form-select">
+          <option value="">-- Select Category --</option>
+          {% for cat in categories %}
+          <option
+            value="{{ cat.id }}"
+            {%
+            if
+            product.category_id=""
+            ="cat.id"
+            %}selected{%
+            endif
+            %}
+          >
+            {{ cat.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Brand</label>
+        <select name="brand" class="form-select">
+          <option value="">-- Select Brand --</option>
+          {% for brand in brands %}
+          <option
+            value="{{ brand.id }}"
+            {%
+            if
+            product.brand_id=""
+            ="brand.id"
+            %}selected{%
+            endif
+            %}
+          >
+            {{ brand.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Description</label>
+      <textarea name="description" class="form-control" rows="3">
+{{ product.description|default:'' }}</textarea
+      >
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label fw-semibold">Product Image</label>
+      {% if product.image %}
+      <div class="mb-2">
+        <img
+          src="{{ product.image.url }}"
+          style="height: 80px; border-radius: 8px"
+        />
+        <small class="text-muted ms-2"
+          >Current image — upload new to replace</small
+        >
+      </div>
+      {% endif %}
+      <input type="file" name="image" class="form-control" accept="image/*" />
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-dark px-4">
+        <i class="bi bi-check-lg me-1"></i> {{ action }} Product
+      </button>
+      <a href="{% url 'product_list' %}" class="btn btn-outline-secondary px-4"
+        >Cancel</a
+      >
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+<!-- ════════════════════════════════════════════════════
+     FILE: templates/admin/employee_list.html
+     ════════════════════════════════════════════════════ -->
+{% extends 'admin/admin_base.html' %} {% block title %}Employees{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h3>Employees</h3>
+  <a href="{% url 'employee_add' %}" class="btn btn-dark">
+    <i class="bi bi-plus-lg me-1"></i> Add Employee
+  </a>
+</div>
+
+<div class="admin-table">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Role</th>
+        <th>Salary</th>
+        <th>Hire Date</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for emp in employees %}
+      <tr>
+        <td><strong>{{ emp.name }}</strong></td>
+        <td>{{ emp.email }}</td>
+        <td>{{ emp.phone|default:"—" }}</td>
+        <td>
+          <span class="badge bg-secondary">{{ emp.role }}</span>
+        </td>
+        <td>${{ emp.salary }}</td>
+        <td>
+          <small class="text-muted">{{ emp.hire_date|date:"M d, Y" }}</small>
+        </td>
+        <td>
+          {% if emp.is_active %}
+          <span class="badge bg-success">Active</span>
+          {% else %}
+          <span class="badge bg-secondary">Inactive</span>
+          {% endif %}
+        </td>
+        <td>
+          <a
+            href="{% url 'employee_edit' emp.id %}"
+            class="btn btn-sm btn-outline-dark me-1"
+          >
+            <i class="bi bi-pencil"></i> Edit
+          </a>
+          <a
+            href="{% url 'employee_delete' emp.id %}"
+            class="btn btn-sm btn-outline-danger"
+          >
+            <i class="bi bi-trash"></i>
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8" class="text-center text-muted py-4">
+          No employees yet. <a href="{% url 'employee_add' %}">Add one!</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+<!-- ════════════════════════════════════════════════════
+     FILE: templates/admin/employee_form.html
+     Used for BOTH Add and Edit employee
+     ════════════════════════════════════════════════════ -->
+{% extends 'admin/admin_base.html' %} {% block title %}{{ action }} Employee{%
+endblock %} {% block content %}
+
+<div class="page-header">
+  <h3>{{ action }} Employee</h3>
+  <a href="{% url 'employee_list' %}" class="btn btn-outline-dark">
+    <i class="bi bi-arrow-left me-1"></i> Back
+  </a>
+</div>
+
+<div class="bg-white rounded-3 shadow-sm p-4" style="max-width: 600px">
+  <form method="POST">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Full Name *</label>
+      <input
+        type="text"
+        name="name"
+        class="form-control"
+        value="{{ employee.name|default:'' }}"
+        required
+      />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Email *</label>
+      <input
+        type="email"
+        name="email"
+        class="form-control"
+        value="{{ employee.email|default:'' }}"
+        required
+      />
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Phone</label>
+      <input
+        type="text"
+        name="phone"
+        class="form-control"
+        value="{{ employee.phone|default:'' }}"
+      />
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Role *</label>
+        <select name="role" class="form-select" required>
+          {% for value, label in roles %}
+          <option
+            value="{{ value }}"
+            {%
+            if
+            employee.role=""
+            ="value"
+            %}selected{%
+            endif
+            %}
+          >
+            {{ label }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Salary ($) *</label>
+        <input
+          type="number"
+          name="salary"
+          class="form-control"
+          step="0.01"
+          min="0"
+          value="{{ employee.salary|default:'' }}"
+          required
+        />
+      </div>
+    </div>
+
+    {% if action == 'Edit' %}
+    <div class="mb-4">
+      <div class="form-check form-switch">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          name="is_active"
+          id="isActive"
+          {%
+          if
+          employee.is_active
+          %}checked{%
+          endif
+          %}
+        />
+        <label class="form-check-label" for="isActive">Active Employee</label>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-dark px-4">
+        <i class="bi bi-check-lg me-1"></i> {{ action }} Employee
+      </button>
+      <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary px-4"
+        >Cancel</a
+      >
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+<!-- ════════════════════════════════════════════════════
+     FILE: templates/admin/confirm_delete.html
+     Reused for both product and employee delete
+     ════════════════════════════════════════════════════ -->
+{% extends 'admin/admin_base.html' %} {% block title %}Confirm Delete{% endblock
+%} {% block content %}
+
+<div
+  class="d-flex align-items-center justify-content-center"
+  style="min-height: 60vh"
+>
+  <div
+    class="bg-white rounded-3 shadow-sm p-5 text-center"
+    style="max-width: 420px"
+  >
+    <div
+      style="
+        width: 64px;
+        height: 64px;
+        background: #fde8e8;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+      "
+    >
+      <i class="bi bi-trash text-danger fs-3"></i>
+    </div>
+    <h4 class="fw-bold mb-2">Delete Confirmation</h4>
+    <p class="text-muted mb-4">
+      Are you sure you want to delete <strong>{{ item_name }}</strong>?
+      <br /><small>This action cannot be undone.</small>
+    </p>
+    <form method="POST" class="d-flex gap-3 justify-content-center">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger px-4">
+        <i class="bi bi-trash me-1"></i> Yes, Delete
+      </button>
+      <a href="{% url cancel_url %}" class="btn btn-outline-secondary px-4"
+        >Cancel</a
+      >
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+<!-- ════════════════════════════════════════════════════
+     FILE: templates/admin/order_list.html
+     ════════════════════════════════════════════════════ -->
+{% extends 'admin/admin_base.html' %} {% block title %}Orders{% endblock %} {%
+block content %}
+
+<div class="page-header">
+  <h3>Orders</h3>
+</div>
+
+<div class="admin-table">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Customer</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td><strong>#{{ order.id }}</strong></td>
+        <td>{{ order.customer.username }}</td>
+        <td>${{ order.total_price }}</td>
+        <td>
+          {% if order.status == 'Paid' %}
+          <span class="badge bg-success">Paid</span>
+          {% elif order.status == 'Shipped' %}
+          <span class="badge bg-primary">Shipped</span>
+          {% elif order.status == 'Delivered' %}
+          <span class="badge bg-info text-dark">Delivered</span>
+          {% else %}
+          <span class="badge bg-warning text-dark">Processing</span>
+          {% endif %}
+        </td>
+        <td>
+          <small class="text-muted">{{ order.order_date|date:"M d, Y" }}</small>
+        </td>
+        <td>
+          <a
+            href="{% url 'order_detail_admin' order.id %}"
+            class="btn btn-sm btn-outline-dark"
+          >
+            <i class="bi bi-eye"></i> View
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-muted py-4">No orders yet.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+<!-- ════════════════════════════════════════════════════
+     FILE: templates/admin/order_detail.html
+     ════════════════════════════════════════════════════ -->
+{% extends 'admin/admin_base.html' %} {% block title %}Order #{{ order.id }}{%
+endblock %} {% block content %}
+
+<div class="page-header">
+  <h3>Order #{{ order.id }}</h3>
+  <a href="{% url 'order_list' %}" class="btn btn-outline-dark">
+    <i class="bi bi-arrow-left me-1"></i> Back to Orders
+  </a>
+</div>
+
+<div class="row g-3">
+  <!-- Order Items -->
+  <div class="col-lg-8">
+    <div class="admin-table">
+      <div class="p-3 border-bottom">
+        <h6 class="mb-0 fw-bold">Order Items</h6>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td>${{ item.price }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ item.price|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr class="table-light">
+            <td colspan="3" class="text-end fw-bold">Total</td>
+            <td class="fw-bold">${{ order.total_price }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- Order Info + Status Update -->
+  <div class="col-lg-4">
+    <div class="bg-white rounded-3 shadow-sm p-4">
+      <h6 class="fw-bold mb-3">Order Info</h6>
+      <p class="mb-1">
+        <small class="text-muted">Customer</small><br /><strong
+          >{{ order.customer.username }}</strong
+        >
+      </p>
+      <p class="mb-1">
+        <small class="text-muted">Date</small><br />{{ order.order_date|date:"M
+        d, Y H:i" }}
+      </p>
+      <p class="mb-3">
+        <small class="text-muted">Current Status</small><br />
+        <span class="badge bg-warning text-dark">{{ order.status }}</span>
+      </p>
+      <hr />
+      <h6 class="fw-bold mb-3">Update Status</h6>
+      <form method="POST">
+        {% csrf_token %}
+        <select name="status" class="form-select mb-3">
+          <option
+            value="Processing"
+            {%
+            if
+            order.status=""
+            ="Processing"
+            %}selected{%
+            endif
+            %}
+          >
+            Processing
+          </option>
+          <option
+            value="Paid"
+            {%
+            if
+            order.status=""
+            ="Paid"
+            %}selected{%
+            endif
+            %}
+          >
+            Paid
+          </option>
+          <option
+            value="Shipped"
+            {%
+            if
+            order.status=""
+            ="Shipped"
+            %}selected{%
+            endif
+            %}
+          >
+            Shipped
+          </option>
+          <option
+            value="Delivered"
+            {%
+            if
+            order.status=""
+            ="Delivered"
+            %}selected{%
+            endif
+            %}
+          >
+            Delivered
+          </option>
+        </select>
+        <button type="submit" class="btn btn-dark w-100">Update Status</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

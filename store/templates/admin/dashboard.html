@@ -1,0 +1,310 @@
+<!-- FILE: templates/admin/dashboard.html -->
+<!-- Main dashboard with charts and stat cards -->
+
+{% extends 'admin/admin_base.html' %} {% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<!-- ── Page Title ── -->
+<div class="page-header">
+  <div>
+    <h3>Dashboard</h3>
+    <small class="text-muted">Welcome back, {{ request.user.username }}!</small>
+  </div>
+</div>
+
+<!-- ── STAT CARDS ── -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card bg-white">
+      <div class="stat-icon" style="background: #e8f4fd; color: #2196f3">
+        <i class="bi bi-box-seam"></i>
+      </div>
+      <div>
+        <h2>{{ total_products }}</h2>
+        <p>Total Products</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card bg-white">
+      <div class="stat-icon" style="background: #fef3e2; color: #ff9800">
+        <i class="bi bi-receipt"></i>
+      </div>
+      <div>
+        <h2>{{ total_orders }}</h2>
+        <p>Total Orders</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card bg-white">
+      <div class="stat-icon" style="background: #edf7ee; color: #4caf50">
+        <i class="bi bi-people"></i>
+      </div>
+      <div>
+        <h2>{{ total_employees }}</h2>
+        <p>Active Employees</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card bg-white">
+      <div class="stat-icon" style="background: #fce8f3; color: #e91e8c">
+        <i class="bi bi-currency-dollar"></i>
+      </div>
+      <div>
+        <h2>${{ total_revenue|floatformat:0 }}</h2>
+        <p>Total Revenue</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CHARTS ROW 1 ── -->
+<div class="row g-3 mb-3">
+  <!-- Revenue Line Chart (last 7 days) -->
+  <div class="col-lg-8">
+    <div class="bg-white rounded-3 shadow-sm p-4 h-100">
+      <h6 class="fw-bold mb-3">Revenue — Last 7 Days</h6>
+      <canvas id="revenueChart" height="100"></canvas>
+    </div>
+  </div>
+
+  <!-- Order Status Pie Chart -->
+  <div class="col-lg-4">
+    <div class="bg-white rounded-3 shadow-sm p-4 h-100">
+      <h6 class="fw-bold mb-3">Orders by Status</h6>
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ── CHARTS ROW 2 ── -->
+<div class="row g-3 mb-4">
+  <!-- Monthly Orders Bar Chart -->
+  <div class="col-lg-6">
+    <div class="bg-white rounded-3 shadow-sm p-4">
+      <h6 class="fw-bold mb-3">Orders per Month</h6>
+      <canvas id="monthChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- Top Products Horizontal Bar -->
+  <div class="col-lg-6">
+    <div class="bg-white rounded-3 shadow-sm p-4">
+      <h6 class="fw-bold mb-3">Top 5 Products Sold</h6>
+      <canvas id="topProductsChart" height="120"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ── TABLES ROW ── -->
+<div class="row g-3">
+  <!-- Recent Orders -->
+  <div class="col-lg-7">
+    <div class="admin-table">
+      <div
+        class="p-3 border-bottom d-flex justify-content-between align-items-center"
+      >
+        <h6 class="mb-0 fw-bold">Recent Orders</h6>
+        <a href="{% url 'order_list' %}" class="btn btn-sm btn-outline-dark"
+          >View All</a
+        >
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td>
+              <a
+                href="{% url 'order_detail_admin' order.id %}"
+                class="text-dark fw-bold"
+                >#{{ order.id }}</a
+              >
+            </td>
+            <td>{{ order.customer.username }}</td>
+            <td>${{ order.total_price }}</td>
+            <td>
+              {% if order.status == 'Paid' %}
+              <span class="badge bg-success">Paid</span>
+              {% elif order.status == 'Shipped' %}
+              <span class="badge bg-primary">Shipped</span>
+              {% elif order.status == 'Delivered' %}
+              <span class="badge bg-info text-dark">Delivered</span>
+              {% else %}
+              <span class="badge bg-warning text-dark">Processing</span>
+              {% endif %}
+            </td>
+            <td>
+              <small class="text-muted"
+                >{{ order.order_date|date:"M d, Y" }}</small
+              >
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-3">
+              No orders yet
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Low Stock -->
+  <div class="col-lg-5">
+    <div class="admin-table">
+      <div
+        class="p-3 border-bottom d-flex justify-content-between align-items-center"
+      >
+        <h6 class="mb-0 fw-bold">⚠️ Low Stock Alert</h6>
+        <a href="{% url 'product_list' %}" class="btn btn-sm btn-outline-dark"
+          >Manage</a
+        >
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Stock</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in low_stock %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.stock }}</td>
+            <td>
+              {% if p.stock == 0 %}
+              <span class="badge bg-danger">Out of Stock</span>
+              {% else %}
+              <span class="badge bg-warning text-dark">Low</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-center text-muted py-3">
+              All products stocked ✅
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  // ── Data from Django ──────────────────────────────────
+  const dayLabels        = {{ day_labelssafe }};
+  const dayRevenue       = {{ day_revenuesafe }};
+  const statusLabels     = {{ status_labelssafe }};
+  const statusCounts     = {{ status_countssafe }};
+  const monthLabels      = {{ month_labelssafe }};
+  const monthCounts      = {{ month_countssafe }};
+  const topProductLabels = {{ top_product_labelssafe }};
+  const topProductCounts = {{ top_product_countssafe }};
+
+  // ── Chart 1: Revenue Line Chart ───────────────────────
+  new Chart(document.getElementById('revenueChart'), {
+      type: 'line',
+      data: {
+          labels:   dayLabels,
+          datasets: [{
+              label:           'Revenue ($)',
+              data:            dayRevenue,
+              borderColor:     '#1a1a2e',
+              backgroundColor: 'rgba(26,26,46,0.08)',
+              fill:            true,
+              tension:         0.4,
+              pointRadius:     5,
+              pointBackgroundColor: '#1a1a2e',
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+              y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+              x: { grid: { display: false } }
+          }
+      }
+  });
+
+  // ── Chart 2: Order Status Pie ─────────────────────────
+  new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: {
+          labels:   statusLabels.length ? statusLabels : ['No orders'],
+          datasets: [{
+              data:            statusCounts.length ? statusCounts : [1],
+              backgroundColor: ['#4caf50','#2196f3','#ff9800','#9c27b0','#e0e0e0'],
+              borderWidth:     0,
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: { legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } } },
+          cutout: '65%',
+      }
+  });
+
+  // ── Chart 3: Monthly Orders Bar ───────────────────────
+  new Chart(document.getElementById('monthChart'), {
+      type: 'bar',
+      data: {
+          labels:   monthLabels,
+          datasets: [{
+              label:           'Orders',
+              data:            monthCounts,
+              backgroundColor: '#1a1a2e',
+              borderRadius:    6,
+          }]
+      },
+      options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+              y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+              x: { grid: { display: false } }
+          }
+      }
+  });
+
+  // ── Chart 4: Top Products Horizontal Bar ──────────────
+  new Chart(document.getElementById('topProductsChart'), {
+      type: 'bar',
+      data: {
+          labels:   topProductLabels.length ? topProductLabels : ['No data'],
+          datasets: [{
+              label:           'Units Sold',
+              data:            topProductCounts.length ? topProductCounts : [0],
+              backgroundColor: ['#e91e8c','#2196f3','#4caf50','#ff9800','#9c27b0'],
+              borderRadius:    6,
+          }]
+      },
+      options: {
+          indexAxis: 'y',
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+              x: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+              y: { grid: { display: false } }
+          }
+      }
+  });
+</script>
+{% endblock %}

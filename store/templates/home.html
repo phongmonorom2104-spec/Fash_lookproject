@@ -1,0 +1,116 @@
+<!-- FILE: templates/home.html -->
+{% extends 'base.html' %} {% load static %} {% block title%}Home-Fash
+Look{%endblock%} {% block content %}
+
+<!-- ── HERO SECTION (Big Banner) ── -->
+<section class="bg-light py-5">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <h1 class="display-4 fw-bold">NEW SEASON<br />NEW STYLE</h1>
+        <p class="text-muted">
+          Discover the latest trends in men and women's fashion.
+        </p>
+        <a href="{% url 'catalog' %}" class="btn btn-dark btn-lg">SHOP NOW</a>
+        <a href="{% url 'login'%}" class="btn btn-dark btn-lg">Rigester</a>
+      </div>
+      <div class="col-md-6">
+        <img
+          src="{% static 'image/hero.jpg' %}"
+          class="img-fluid rounded" 
+          alt="Hero"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORY SECTION ── -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <a href="{% url 'catalog' %}?category=1" class="text-decoration-none">
+          <div class="position-relative">
+            <img
+              src="{% static 'images/hero.jpg' %}"
+              class="img-fluid w-100"
+              style="height: 250px; object-fit: cover"
+              alt="Men"
+            />
+            <div class="position-absolute bottom-0 start-0 p-3 text-white">
+              <h4>Men</h4>
+              <small>Shop Now</small>
+            </div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{% url 'catalog' %}?category=2" class="text-decoration-none">
+          <div class="position-relative">
+            <img
+              src="/static/images/women.jpg"
+              class="img-fluid w-100"
+              style="height: 250px; object-fit: cover"
+              alt="Women"
+            />
+            <div class="position-absolute bottom-0 start-0 p-3 text-white">
+              <h4>Women</h4>
+              <small>Shop Now</small>
+            </div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{% url 'catalog' %}" class="text-decoration-none">
+          <div class="position-relative">
+            <img
+              src="/static/images/new.jpg"
+              class="img-fluid w-100"
+              style="height: 250px; object-fit: cover"
+              alt="New Arrivals"
+            />
+            <div class="position-absolute bottom-0 start-0 p-3 text-white">
+              <h4>New Arrivals</h4>
+              <small>Shop Now</small>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── NEW ARRIVALS PRODUCTS ── -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <h2 class="text-center mb-4">New Arrivals</h2>
+    <div class="row g-4">
+      {% for product in new_arrivals %}
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+          <a href="{% url 'product_detail' product.id %}">
+            <img
+              src="{{ product.image.url }}"
+              class="card-img-top"
+              style="height: 200px; object-fit: cover"
+              alt="{{ product.name }}"
+            />
+          </a>
+          <div class="card-body text-center">
+            <h6 class="card-title">{{ product.name }}</h6>
+            <p class="text-muted">${{ product.price }}</p>
+            <a
+              href="{% url 'product_detail' product.id %}"
+              class="btn btn-dark btn-sm w-100"
+              >View</a
+            >
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
